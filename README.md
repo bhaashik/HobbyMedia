@@ -53,3 +53,75 @@ For different songs, listen and review cue count and order before merging.
 Stage 2, music accompaniment, is intentionally not implemented.
 
 Run tests: `PYTHONPATH=src python -m unittest discover -s tests -v`.
+
+## Stage 1.1: experimental CTC forced alignment
+
+The first pilot recording is Gurbani, not standard spoken Hindi. The
+experimental backend uses a public Punjabi character-CTC Wav2Vec2 model
+([ONNX export](https://huggingface.co/XDcobra/wav2vec2-large-xlsr-53-punjabi-ONNX),
+Apache-2.0), with the revision and SHA-256 checksums pinned in the code. It
+does not attempt to generate or transcribe missing lyrics. It uses the
+supplied Gurmukhi text, normalizing only the input to the recognizer (including
+expansion of ੴ), then maps scores back to the existing four representations.
+
+The model is designed for speech, and singing is out of domain. CTC timestamps
+mark token evidence rather than the whole duration of an elongated note. Do
+not assume the CTC-only alignment is more accurate than pause boundaries.
+
+Install the optional dependencies and download the model separately from
+inference:
+
+```bash
+python -m pip install -e '.[ctc]'
+python scripts/download_punjabi_ctc.py models/punjabi_ctc
+```
+
+The model is approximately 122 MB and inference can run on CPU. On Linux,
+install libseccomp if missing (e.g. Ubuntu's `libseccomp2`) and use the
+offline launcher below. It installs an inherited syscall filter that
+denies IPv4/IPv6 and other socket creation and connection calls; the runtime's
+telemetry switch is also disabled. Downloading the model is a separate
+network-enabled step which never reads the recording.
+
+```bash
+python -m hobby_media.offline_exec python -m hobby_media.ctc \
+  Ik-Onkar-10th-Attempt.mp3 ik-okar-lyrics.txt \
+  --model-dir models/punjabi_ctc \
+  --output output/ctc_1x.json --emissions output/ctc_1x.npz
+
+python -m hobby_media.offline_exec python -m hobby_media.ctc \
+  Ik-Onkar-10th-Attempt.mp3 ik-okar-lyrics.txt \
+  --model-dir models/punjabi_ctc --analysis-tempo 2 \
+  --output output/ctc_2x.json --emissions output/ctc_2x.npz
+```
+
+The optional 2x tempo setting is for the analysis copy only. Its timestamps
+are mapped approximately to the original audio timeline. The rendered audio
+is not sped up. Emissions are cached against the audio/model hashes and
+analysis settings. All 26 original lyric groups get CTC candidates, including
+the two previously combined groups. Diagnostics show token spans and
+uncalibrated model scores, not probability of accurate timing.
+
+To reproduce the pilot hybrid, first create the pause JSON using the Stage 1
+command. Then compare the two CTC runs:
+
+```bash
+hobby-media-hybrid ik-okar-lyrics.txt \
+  --pause output/ik_onkar.json \
+  --ctc output/ctc_1x.json --ctc output/ctc_2x.json \
+  --allow-provisional-splits --output output/hybrid.json
+
+hobby-media Ik-Onkar-10th-Attempt.mp3 ik-okar-lyrics.txt \
+  --title "Ik Onkar" --output output/hybrid \
+  --alignment output/hybrid.json
+```
+
+The hybrid preserves existing pause onsets and ends where practical.
+The candidate split within the continuous phrase is 43.444 s, from two
+CTC runs whose internal start estimates differ by about 4 ms. This close
+agreement is not independent validation; both runs use the same acoustic
+model. Review the result by listening before accepting it. The option
+`--allow-provisional-splits` explicitly allows these experimental breaks; the
+program refuses inconsistent or out-of-order proposals.
+For ordinary Hindi songs a suitable language-specific model or multilingual
+alignment backend and input parser will need to be added.

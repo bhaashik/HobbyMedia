@@ -169,12 +169,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             for role in (-1,0,1): text_group(i+role,steady_end,end,role)
     path.write_text(header+"\n".join(events)+"\n",encoding="utf-8")
 
-def export(cues, audio, outdir, title, total, scroll):
+def export(cues, audio, outdir, title, total, scroll, alignment_data=None):
     outdir.mkdir(parents=True,exist_ok=True)
     stem="ik_onkar" if title.lower()=="ik onkar" else re.sub(r"[^a-z0-9_-]+","_",title.lower()).strip("_") or "lyrics"
     base=outdir/stem
     json_path=base.with_suffix(".json")
-    json_path.write_text(json.dumps({"audio":audio.name,"duration_seconds":total,"alignment":"Acoustic pause detection plus supplied group order; no ASR or human listening. Review against the recording.","cues":[asdict(c) for c in cues]},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    json_path.write_text(json.dumps({"alignment":"Acoustic pause detection plus supplied group order; no ASR or human listening. Review against the recording.", **(alignment_data or {}), "audio":audio.name,"duration_seconds":total,"cues":[asdict(c) for c in cues]},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     base.with_suffix(".srt").write_text("\n".join(f"{i}\n{srt_time(c.start)} --> {srt_time(c.end)}\n"+"\n".join(c.text[k] for k in LANGS)+"\n" for i,c in enumerate(cues,1)),encoding="utf-8")
     base.with_suffix(".lrc").write_text("\n".join(lrc_time(c.start)+" | ".join(c.text[k] for k in LANGS) for c in cues)+"\n",encoding="utf-8")
     ass=base.with_suffix(".ass")
@@ -205,13 +205,15 @@ def main():
     p.add_argument("--no-render",action="store_true")
     args=p.parse_args()
     audio=args.audio.resolve(); total=duration(audio)
+    alignment_data = None
     if args.alignment:
-        cues=[Cue(**x) for x in json.loads(args.alignment.read_text(encoding="utf-8"))["cues"]]
+        alignment_data=json.loads(args.alignment.read_text(encoding="utf-8"))
+        cues=[Cue(**x) for x in alignment_data["cues"]]
     else:
         cues=align(read_groups(args.lyrics),detect_phrases(audio,threshold=args.threshold,min_gap=args.min_gap,first_start=args.first_start),args.merge)
     if not cues or any(not (0<=c.start<c.end<=total+.05) for c in cues) or any(x.end>y.start for x,y in zip(cues,cues[1:])):
         raise ValueError("Invalid, overlapping or out-of-order caption times")
-    base=export(cues,audio,args.output.resolve(),args.title,total,not args.single)
+    base=export(cues,audio,args.output.resolve(),args.title,total,not args.single,alignment_data)
     print(f"{len(cues)} cues / {total:.2f}s; exports: {base}",flush=True)
     if not args.no_render: print(render(audio,base,total))
 if __name__=="__main__": main()
