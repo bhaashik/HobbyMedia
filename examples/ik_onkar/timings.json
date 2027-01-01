@@ -1,0 +1,216 @@
+{
+  "duration_seconds": 102.817959,
+  "audio_sha256": "c8082faf707e1acde88681749b9858880f18449ce6fc2dcb3a356dc08e8a21bc",
+  "lyrics_sha256": "646067c7fd2f9c7690f201feb8ce572b1f1b917092a70e6c74b839fd61854863",
+  "alignment": "User-reviewed pilot hybrid: pause boundaries plus provisional CTC split at 43.444s. No human ground-truth timing annotation.",
+  "cues": [
+    {
+      "source_groups": [
+        1
+      ],
+      "start": 0.13,
+      "end": 2.6,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        2
+      ],
+      "start": 3.567,
+      "end": 6.075,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        3
+      ],
+      "start": 6.934,
+      "end": 9.217,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        4
+      ],
+      "start": 10.24,
+      "end": 12.731,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        5
+      ],
+      "start": 13.529,
+      "end": 16.077,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        6
+      ],
+      "start": 16.967,
+      "end": 20.379,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        7
+      ],
+      "start": 20.888,
+      "end": 23.85,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        8
+      ],
+      "start": 25.345,
+      "end": 28.017,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        9
+      ],
+      "start": 29.003,
+      "end": 30.925,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        10
+      ],
+      "start": 31.517,
+      "end": 33.827,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        11
+      ],
+      "start": 34.458,
+      "end": 36.986,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        12
+      ],
+      "start": 37.948,
+      "end": 40.406,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        13
+      ],
+      "start": 41.276,
+      "end": 43.444,
+      "method": "pause outer boundaries; provisional CTC-derived internal split"
+    },
+    {
+      "source_groups": [
+        14
+      ],
+      "start": 43.444,
+      "end": 46.054,
+      "method": "pause outer boundaries; provisional CTC-derived internal split"
+    },
+    {
+      "source_groups": [
+        15
+      ],
+      "start": 47.563,
+      "end": 51.031,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        16
+      ],
+      "start": 51.836,
+      "end": 55.351,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        17
+      ],
+      "start": 56.455,
+      "end": 60.383,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        18
+      ],
+      "start": 60.765,
+      "end": 64.472,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        19
+      ],
+      "start": 65.425,
+      "end": 70.35,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        20
+      ],
+      "start": 71.402,
+      "end": 74.867,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        21
+      ],
+      "start": 75.878,
+      "end": 79.783,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        22
+      ],
+      "start": 80.364,
+      "end": 83.817,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        23
+      ],
+      "start": 84.754,
+      "end": 89.166,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        24
+      ],
+      "start": 90.18,
+      "end": 94.07,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        25
+      ],
+      "start": 95.212,
+      "end": 98.755,
+      "method": "pause onset/end; CTC compared, subject to review"
+    },
+    {
+      "source_groups": [
+        26
+      ],
+      "start": 99.575,
+      "end": 102.578,
+      "method": "pause onset/end; CTC compared, subject to review"
+    }
+  ]
+}

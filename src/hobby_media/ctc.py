@@ -16,7 +16,9 @@ import unicodedata
 
 import numpy as np
 
-from .cli import Cue, read_groups, duration
+from .timeline import Cue
+from .lyrics import read_groups
+from .alignment import duration
 
 MODEL_ID = "XDcobra/wav2vec2-large-xlsr-53-punjabi-ONNX"
 MODEL_REVISION = "de54b60baa1879a4db93596cf1b5b3215a291b7a"
@@ -226,8 +228,36 @@ def align_lines(groups, vocab, blank, lp, centers, frame_step, audio_duration):
     return cues,diagnostics
 
 
-def main():
+def align_recording(audio, groups, model_dir, *, emissions=None, chunk=DEFAULT_CHUNK,
+                    context=DEFAULT_CONTEXT, threads=4, analysis_tempo=1.0):
+    """Return candidate timing and diagnostics for a Gurmukhi source track."""
     from dataclasses import asdict
+    if not groups or any("gurmukhi" not in g for g in groups):
+        raise ValueError("Punjabi CTC requires a Gurmukhi track named gurmukhi")
+    verify_model(model_dir)
+    vocab=json.loads((model_dir/"vocab.json").read_text())
+    config=json.loads((model_dir/"config.json").read_text())
+    model_hash=sha256_file(model_dir/"model_int8.onnx")
+    audio_hash=sha256_file(audio)
+    if emissions and emissions.exists():
+        with np.load(emissions,allow_pickle=False) as data:
+            if str(data["model_sha256"])!=model_hash or str(data["audio_sha256"])!=audio_hash or float(data["chunk"])!=chunk or float(data["context"])!=context or float(data["tempo"])!=analysis_tempo:
+                raise ValueError("Cached emissions do not match audio, model or chunk parameters")
+            lp,centers,step,total=data["log_probs"],data["centers"],float(data["frame_step"]),float(data["duration"])
+    else:
+        lp,centers,step,total=infer(audio,model_dir,chunk_seconds=chunk,context_seconds=context,threads=threads,tempo=analysis_tempo)
+        if emissions:
+            emissions.parent.mkdir(parents=True,exist_ok=True)
+            np.savez_compressed(emissions,log_probs=lp,centers=centers,frame_step=step,duration=total,model_sha256=model_hash,audio_sha256=audio_hash,chunk=chunk,context=context,tempo=analysis_tempo)
+    cues, diag=align_lines(groups,vocab,config["pad_token_id"],lp,centers,step,total)
+    result={"audio":audio.name,"audio_sha256":audio_hash,"duration_seconds":duration(audio),
+            "alignment":"Experimental Punjabi character-CTC Viterbi using full supplied transcript; no pause timing used. Token scores are uncalibrated; review sung audio before accepting.",
+            "acoustic_model":{"implementation":"Wav2Vec2 ONNX int8","reference_model":MODEL_ID,"reference_revision":MODEL_REVISION,"sha256":model_hash,"frame_step_seconds":step,"chunk_seconds":chunk,"context_seconds":context,"analysis_tempo":analysis_tempo},
+            "cues":[asdict(c) for c in cues],"ctc_diagnostics":diag}
+    return result
+
+
+def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("audio",type=Path);p.add_argument("lyrics",type=Path)
     p.add_argument("--model-dir",required=True,type=Path)
@@ -238,30 +268,12 @@ def main():
     p.add_argument("--threads",type=int,default=4)
     p.add_argument("--analysis-tempo",type=float,default=1.0,help="Speed of analysis copy only; timings mapped approximately to original seconds (0.5–2.0)")
     a=p.parse_args()
-    verify_model(a.model_dir)
-    vocab=json.loads((a.model_dir/"vocab.json").read_text())
-    config=json.loads((a.model_dir/"config.json").read_text())
-    model_hash=sha256_file(a.model_dir/"model_int8.onnx")
-    audio_hash=sha256_file(a.audio)
-    if a.emissions and a.emissions.exists():
-        with np.load(a.emissions,allow_pickle=False) as data:
-            if str(data["model_sha256"])!=model_hash or str(data["audio_sha256"])!=audio_hash or float(data["chunk"])!=a.chunk or float(data["context"])!=a.context or float(data["tempo"])!=a.analysis_tempo:
-                raise ValueError("Cached emissions do not match audio, model or chunk parameters")
-            lp,centers,step,total=data["log_probs"],data["centers"],float(data["frame_step"]),float(data["duration"])
-    else:
-        lp,centers,step,total=infer(a.audio,a.model_dir,chunk_seconds=a.chunk,context_seconds=a.context,threads=a.threads,tempo=a.analysis_tempo)
-        if a.emissions:
-            a.emissions.parent.mkdir(parents=True,exist_ok=True)
-            np.savez_compressed(a.emissions,log_probs=lp,centers=centers,frame_step=step,duration=total,model_sha256=model_hash,audio_sha256=audio_hash,chunk=a.chunk,context=a.context,tempo=a.analysis_tempo)
-    groups=read_groups(a.lyrics)
-    cues, diag=align_lines(groups,vocab,config["pad_token_id"],lp,centers,step,total)
-    result={"audio":a.audio.name,"audio_sha256":audio_hash,"duration_seconds":duration(a.audio),
-            "alignment":"Experimental Punjabi character-CTC Viterbi using full supplied transcript; no pause timing used. Token scores are uncalibrated; review sung audio before accepting.",
-            "acoustic_model":{"implementation":"Wav2Vec2 ONNX int8","reference_model":MODEL_ID,"reference_revision":MODEL_REVISION,"sha256":model_hash,"frame_step_seconds":step,"chunk_seconds":a.chunk,"context_seconds":a.context,"analysis_tempo":a.analysis_tempo},
-            "cues":[asdict(c) for c in cues],"ctc_diagnostics":diag}
+    result=align_recording(a.audio,read_groups(a.lyrics),a.model_dir,
+                           emissions=a.emissions,chunk=a.chunk,context=a.context,
+                           threads=a.threads,analysis_tempo=a.analysis_tempo)
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    for d in diag:
+    for d in result["ctc_diagnostics"]:
         print(f"{d['source_group']:2d} {d['start']:7.3f}--{d['end']:7.3f} p={d['geometric_mean_token_probability']:.3f} low={d['fraction_tokens_below_0_1']:.2%}",flush=True)
 
 if __name__=="__main__":

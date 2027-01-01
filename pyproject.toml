@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hobby-media"
-version = "0.1.0"
-description = "Pause-guided and CTC alignment for multilingual scrolling lyric videos"
+version = "0.2.0"
+description = "Reusable multilingual lyric-video projects with pause-guided and optional CTC alignment"
 requires-python = ">=3.10"
 dependencies = []
 

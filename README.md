@@ -1,5 +1,61 @@
 # HobbyMedia
-Initially for syncing (song) audio with captions from two different files. Then adding music in sync. Things like this.
+A reusable Python package and CLI for making synchronized, multilingual lyric
+videos from recordings and user-supplied lyrics. The recording is the master
+clock; captions and future visual/audio layers use timestamps in its original
+seconds.
+
+## Quick start (v0.2)
+
+Install Python 3.10+, FFmpeg with libass, FFprobe and appropriate Noto fonts,
+then install the package from the repository:
+
+```bash
+python -m pip install -e .
+hobby-media --help
+```
+
+### Reproduce the accepted Ik Onkar pilot
+
+The example contains the previously reviewed hybrid timings, not additional
+copies of the original recording or lyrics. It needs no model download.
+
+```bash
+hobby-media validate --project examples/ik_onkar
+hobby-media align --project examples/ik_onkar
+hobby-media render --project examples/ik_onkar
+```
+
+Output is written to `examples/ik_onkar/output/`. The master timeline is
+`timeline.json`; the video is `ik_onkar.mp4`. To regenerate captions without
+encoding video, add `--no-render` to the last command. To reuse the alignment,
+run only `render`; `align` will not overwrite a timeline unless you request
+`--force`.
+
+### Start a different song
+
+```bash
+hobby-media init --project songs/my_song --title "My song" \
+  --audio /path/to/recording.mp3 --lyrics /path/to/lyrics.txt \
+  --tracks devanagari roman english
+hobby-media validate --project songs/my_song
+hobby-media align --project songs/my_song
+hobby-media render --project songs/my_song
+```
+
+By default, every blank-line-separated lyric group contains one line for each
+configured track, in that order. The `json` lyrics format also accepts keyed
+tracks; use `--lyrics-format json` during initialization. Configure 1–6 tracks,
+fonts, colors, single/scrolling mode, resolution, and alignment in
+`project.json`. Edit or import timing candidates only after review.
+
+See [project configuration and timeline](docs/projects.md) for details.
+The original CLI and Punjabi CTC/hybrid workflows below remain available.
+Forced alignment is presently implemented for Punjabi/Gurmukhi only; other
+languages can use pause detection or independently supplied timings. Captions
+are not automatic translations or transliterations. Synchronized visuals and
+accompaniment remain future work.
+
+
 
 ## Stage 1: caption-only video
 

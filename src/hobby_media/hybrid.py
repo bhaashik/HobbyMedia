@@ -10,7 +10,8 @@ import json
 from pathlib import Path
 from statistics import median
 
-from .cli import Cue, read_groups
+from .timeline import Cue
+from .lyrics import read_groups
 
 
 def combine(groups, pause, candidates, *, agreement=0.20, tolerance=0.25,
