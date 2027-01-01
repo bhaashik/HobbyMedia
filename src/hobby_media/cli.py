@@ -39,7 +39,7 @@ def legacy_main(argv=None):
 
 def main(argv=None):
     argv=list(sys.argv[1:] if argv is None else argv)
-    if argv and argv[0] in {"init", "validate", "align", "render"}:
+    if argv and argv[0] in {"init", "validate", "align", "render", "plan-visuals"}:
         from .project import project_main
         return project_main(argv)
     if not argv or argv[0] in {"-h", "--help"}:

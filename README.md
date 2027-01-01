@@ -4,7 +4,7 @@ videos from recordings and user-supplied lyrics. The recording is the master
 clock; captions and future visual/audio layers use timestamps in its original
 seconds.
 
-## Quick start (v0.2)
+## Quick start (v0.3)
 
 Install Python 3.10+, FFmpeg with libass, FFprobe and appropriate Noto fonts,
 then install the package from the repository:
@@ -52,10 +52,26 @@ See [project configuration and timeline](docs/projects.md) for details.
 The original CLI and Punjabi CTC/hybrid workflows below remain available.
 Forced alignment is presently implemented for Punjabi/Gurmukhi only; other
 languages can use pause detection or independently supplied timings. Captions
-are not automatic translations or transliterations. Synchronized visuals and
-accompaniment remain future work.
+are not automatic translations or transliterations. Synchronized visual backgrounds are now supported; music accompaniment remains future work.
 
 
+
+## Stage 2: synchronized visual backgrounds
+
+Use a separate visual manifest and a storyboard of local images or videos.
+Scene changes may be anchored to the approved lyric groups or to explicit
+timestamps. The recording is the only audible source, and subtitle timing is
+unchanged.
+
+```bash
+hobby-media plan-visuals --project examples/ik_onkar
+hobby-media validate --project examples/ik_onkar/project_visuals.json
+hobby-media render --project examples/ik_onkar/project_visuals.json
+```
+
+Run the earlier alignment command first if the master timeline does not
+exist. The example includes eight AI-generated symbolic background images.
+See [visual storyboard format and workflow](docs/visuals.md).
 
 ## Stage 1: caption-only video
 
@@ -106,7 +122,7 @@ Use a separate output directory for `--single` (one group at a time).
 `--min-gap` adjust silence sensitivity. If the detected phrase count does not
 match, the program stops rather than guessing where unverified lines occur.
 For different songs, listen and review cue count and order before merging.
-Stage 2, music accompaniment, is intentionally not implemented.
+Music accompaniment is intentionally not implemented.
 
 Run tests: `PYTHONPATH=src python -m unittest discover -s tests -v`.
 

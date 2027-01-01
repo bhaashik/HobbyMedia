@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "title": "Ik Onkar",
+  "audio": "../../Ik-Onkar-10th-Attempt.mp3",
+  "lyrics": "../../ik-okar-lyrics.txt",
+  "lyrics_format": "legacy-gurmukhi",
+  "tracks": [
+    {
+      "id": "gurmukhi",
+      "font": "Noto Sans Gurmukhi",
+      "size": 54,
+      "active": "F4D692",
+      "muted": "87919C",
+      "offset": -88
+    },
+    {
+      "id": "devanagari",
+      "font": "Noto Sans Devanagari",
+      "size": 50,
+      "active": "F3F0EA",
+      "muted": "87919C",
+      "offset": -22
+    },
+    {
+      "id": "roman",
+      "font": "Noto Sans",
+      "size": 36,
+      "active": "CFDBE6",
+      "muted": "788592",
+      "offset": 38
+    },
+    {
+      "id": "english",
+      "font": "Noto Sans",
+      "size": 34,
+      "active": "D4D9DF",
+      "muted": "788592",
+      "offset": 92
+    }
+  ],
+  "alignment": {
+    "method": "import",
+    "path": "timings.json"
+  },
+  "timeline": "output/timeline.json",
+  "output": "output/visuals",
+  "output_name": "ik_onkar_visuals",
+  "render": {
+    "mode": "scroll",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "storyboard": "storyboard.json"
+}

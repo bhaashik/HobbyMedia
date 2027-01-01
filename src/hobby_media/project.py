@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from dataclasses import dataclass
 import os
 from pathlib import Path
@@ -32,6 +33,7 @@ class SongProject:
     width: int
     height: int
     fps: int
+    storyboard: Path | None = None
 
     @property
     def track_ids(self):
@@ -94,7 +96,8 @@ def load_project(path):
         raise ValueError("Caption mode must be scroll or single")
     if any(type(x) is not int for x in (width,height,fps)) or (width,height) not in {(1280,720),(1920,1080),(2560,1440),(3840,2160)} or fps not in {24,25,30,50,60}:
         raise ValueError("Supported resolution: 720p, 1080p, 1440p, 2160p (16:9); fps: 24,25,30,50,60")
-    p=SongProject(manifest,title,audio,lyrics,fmt,tracks,alignment,timeline,output,output_name,mode,width,height,fps)
+    storyboard=resolve("storyboard") if "storyboard" in data else None
+    p=SongProject(manifest,title,audio,lyrics,fmt,tracks,alignment,timeline,output,output_name,mode,width,height,fps,storyboard)
     backend_inputs=[]
     method=alignment["method"]
     if method=="import":
@@ -116,7 +119,14 @@ def load_project(path):
     protected={audio,lyrics,manifest,*backend_inputs}
     targets={timeline,*[(p.output/(p.output_name+"."+ext)).resolve()
                         for ext in ("json","srt","lrc","ass","mp4")]}
-    if timeline in protected or len(targets)!=6 or targets & protected:
+    expected_targets=6
+    if storyboard:
+        from .visuals import storyboard_assets
+        _,assets=storyboard_assets(storyboard)
+        protected.update([storyboard,*[a.path for a in assets.values()]])
+        targets.add((p.output/(p.output_name+".scenes.json")).resolve())
+        expected_targets+=1
+    if timeline in protected or len(targets)!=expected_targets or targets & protected:
         raise ValueError("Output paths conflict with input files or master timeline")
     if method=="punjabi_ctc" and "emissions" in alignment:
         cache=p.resolve(alignment["emissions"])
@@ -192,9 +202,30 @@ def load_timeline(p):
     return data,materialize_cues(data,groups,total),total
 
 
+def visual_plan(p):
+    """Planning packet for a human or a user-chosen visual generation workflow."""
+    _,cues,total=load_timeline(p)
+    return {"title":p.title,"duration_seconds":total,"timebase":"seconds",
+            "instructions":("Propose visual themes from the supplied text, not from the singer. "
+                "The first scene starts at 0; later scenes anchor to the first source group "
+                "of an independently timed cue. Use only authorized local assets or newly "
+                "generated visuals. Record provenance; do not depict imagined historical "
+                "events as documentary footage. Do not change lyrics or audio timing."),
+            "cues":[{"start":c.start,"end":c.end,"source_groups":c.source_groups,
+                     "text":c.text} for c in cues]}
+
+
 def render_project(p,*,no_render=False):
     data,cues,total=load_timeline(p)
+    scenes=None
+    if p.storyboard:
+        from .visuals import resolve_storyboard, scene_report, render_visuals
+        scenes=resolve_storyboard(p.storyboard,cues,total,p.fps)
     base=export(cues,p.audio,p.output,p.title,total,p.mode=="scroll",data,p.tracks,p.output_name)
+    if scenes:
+        write_json(base.with_suffix(".scenes.json"),scene_report(scenes,p.fps))
+        if not no_render:
+            return render_visuals(p.audio,base,total,scenes,width=p.width,height=p.height,fps=p.fps)
     if not no_render:
         return render(p.audio,base,total,width=p.width,height=p.height,fps=p.fps)
     return base
@@ -238,7 +269,7 @@ def project_main(argv=None):
     init.add_argument("--lyrics",required=True,type=Path)
     init.add_argument("--tracks",nargs="+",default=["devanagari","roman","english"])
     init.add_argument("--lyrics-format",choices=["blocks","json","legacy-gurmukhi"],default="blocks")
-    for name,help_text in [("validate","Validate project and current timeline"),("align","Create master alignment timeline"),("render","Export captions and render video")]:
+    for name,help_text in [("validate","Validate project and current timeline"),("align","Create master alignment timeline"),("render","Export captions and render video"),("plan-visuals","Export a local visual planning packet as JSON")]:
         cmd=sub.add_parser(name,help=help_text)
         cmd.add_argument("--project",required=True,type=Path)
         if name=="align":cmd.add_argument("--force",action="store_true")
@@ -254,8 +285,14 @@ def project_main(argv=None):
                 if p.timeline.exists():
                     _,cues,total=load_timeline(p)
                     print(f"Valid project: {len(groups)} lyric groups, {len(cues)} timeline cues, {total:.2f}s")
+                    if p.storyboard:
+                        from .visuals import resolve_storyboard
+                        scenes=resolve_storyboard(p.storyboard,cues,total,p.fps)
+                        print(f"Valid storyboard: {len(scenes)} timed scenes")
                 else:
                     print(f"Valid project: {len(groups)} lyric groups; no master timeline yet")
+            elif args.command=="plan-visuals":
+                print(json.dumps(visual_plan(p),ensure_ascii=False,indent=2))
             elif args.command=="align":
                 d=create_alignment(p,force=args.force)
                 print(f"{len(d['cues'])} cues: {p.timeline}")

@@ -124,6 +124,6 @@ replace an existing alignment. Keep a backup of manually reviewed timings.
 
 Python applications can call `load_project`, `create_alignment`,
 `load_timeline`, and `render_project` in `hobby_media.project`.
-The shared timeline is the basis for adding independent timed scene and audio
-tracks later, without recomputing the approved caption timing. No background
-asset search or visual/audio layers are included yet.
+The shared timeline also drives the optional visual storyboard layer. See
+[visual backgrounds](visuals.md). Additional accompaniment tracks are future
+work.

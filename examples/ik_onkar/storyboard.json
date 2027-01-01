@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "fade_seconds": 0.22,
+  "assets": {
+    "dawn": {
+      "path": "visual_assets/dawn.jpg",
+      "kind": "image",
+      "source": "AI-generated conceptual illustration for this project: Punjab-inspired sunrise over fields",
+      "credit": "HobbyMedia / OpenAI image generation",
+      "license": "Original generated illustrative asset; no third-party source image used."
+    },
+    "river": {
+      "path": "visual_assets/river.jpg",
+      "kind": "image",
+      "source": "AI-generated conceptual illustration for this project: Flowing river and fertile fields",
+      "credit": "HobbyMedia / OpenAI image generation",
+      "license": "Original generated illustrative asset; no third-party source image used."
+    },
+    "stars": {
+      "path": "visual_assets/stars.jpg",
+      "kind": "image",
+      "source": "AI-generated conceptual illustration for this project: The night sky reflected in calm water",
+      "credit": "HobbyMedia / OpenAI image generation",
+      "license": "Original generated illustrative asset; no third-party source image used."
+    },
+    "gurdwara": {
+      "path": "visual_assets/gurdwara.jpg",
+      "kind": "image",
+      "source": "AI-generated conceptual illustration for this project: Imagined gurdwara exterior, not a photograph of an identified site",
+      "credit": "HobbyMedia / OpenAI image generation",
+      "license": "Original generated illustrative asset; no third-party source image used."
+    },
+    "timeless_truth": {
+      "path": "visual_assets/timeless_truth.jpg",
+      "kind": "image",
+      "source": "AI-generated conceptual illustration for this project: Lamp, weathered arch and flowing stream",
+      "credit": "HobbyMedia / OpenAI image generation",
+      "license": "Original generated illustrative asset; no third-party source image used."
+    },
+    "contemplation": {
+      "path": "visual_assets/contemplation.jpg",
+      "kind": "image",
+      "source": "AI-generated conceptual illustration for this project: Anonymous contemplative figure and rippling water",
+      "credit": "HobbyMedia / OpenAI image generation",
+      "license": "Original generated illustrative asset; no third-party source image used."
+    },
+    "possessions": {
+      "path": "visual_assets/possessions.jpg",
+      "kind": "image",
+      "source": "AI-generated conceptual illustration for this project: Empty bowl near material wealth",
+      "credit": "HobbyMedia / OpenAI image generation",
+      "license": "Original generated illustrative asset; no third-party source image used."
+    },
+    "path": {
+      "path": "visual_assets/path.jpg",
+      "kind": "image",
+      "source": "AI-generated conceptual illustration for this project: A rural path toward morning light",
+      "credit": "HobbyMedia / OpenAI image generation",
+      "license": "Original generated illustrative asset; no third-party source image used."
+    }
+  },
+  "scenes": [
+    {
+      "asset": "dawn",
+      "start": 0,
+      "theme": "Oneness and truth",
+      "motion": "zoom_in"
+    },
+    {
+      "asset": "river",
+      "start_group": 3,
+      "theme": "The Creator; without fear or enmity",
+      "motion": "zoom_out"
+    },
+    {
+      "asset": "stars",
+      "start_group": 6,
+      "theme": "Timeless and self-existent",
+      "motion": "zoom_in"
+    },
+    {
+      "asset": "gurdwara",
+      "start_group": 8,
+      "theme": "Grace of the Guru; remembrance",
+      "motion": "zoom_out"
+    },
+    {
+      "asset": "timeless_truth",
+      "start_group": 10,
+      "theme": "Truth across time",
+      "motion": "zoom_in"
+    },
+    {
+      "asset": "contemplation",
+      "start_group": 15,
+      "theme": "Beyond thought and outward silence",
+      "motion": "zoom_out"
+    },
+    {
+      "asset": "possessions",
+      "start_group": 19,
+      "theme": "Insatiable desire; limits of possessions and cleverness",
+      "motion": "zoom_in"
+    },
+    {
+      "asset": "path",
+      "start_group": 23,
+      "theme": "Truth, letting go, and walking in Hukam",
+      "motion": "zoom_out"
+    }
+  ]
+}

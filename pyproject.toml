@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hobby-media"
-version = "0.2.0"
-description = "Reusable multilingual lyric-video projects with pause-guided and optional CTC alignment"
+version = "0.3.0"
+description = "Reusable multilingual lyric-video projects with synchronized captions and visual storyboards"
 requires-python = ">=3.10"
 dependencies = []
 
