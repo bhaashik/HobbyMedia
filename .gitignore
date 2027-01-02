@@ -8,3 +8,6 @@ output/
 
 models/
 *.npz
+
+# Private recording session files (use output/ or recordings/)
+recordings/

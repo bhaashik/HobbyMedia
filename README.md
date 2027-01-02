@@ -4,7 +4,7 @@ videos from recordings and user-supplied lyrics. The recording is the master
 clock; captions and future visual/audio layers use timestamps in its original
 seconds.
 
-## Quick start (v0.4)
+## Quick start (v0.5)
 
 Install Python 3.10+, FFmpeg with libass, FFprobe and appropriate Noto fonts,
 then install the package from the repository:
@@ -55,6 +55,23 @@ languages can use pause detection or independently supplied timings. Captions
 are not automatic translations or transliterations. Synchronized visual backgrounds and an optional, non-destructive audio workflow are supported.
 
 
+
+## Stage 4: guided recording studio
+
+Record your own voice on a separate track while listening to a local reference
+with synchronized multilingual lyrics, compare multiple attempts, and select
+a preferred take. The browser app runs on loopback only and stores all recordings
+locally; basic timing feedback is available without a forced-alignment model.
+
+```bash
+python -m pip install -e ".[audio]"
+hobby-media-record --project examples/ik_onkar --session recordings/practice
+```
+
+Open http://127.0.0.1:8765/ after generating the project timeline with
+`hobby-media align`. To use a professional reference and extracted backing,
+provide their paths and **reference-specific** lyric timing.
+See [recording studio setup](docs/recording.md).
 
 ## Stage 3: non-destructive accompaniment and recording diagnostics
 

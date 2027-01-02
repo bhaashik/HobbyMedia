@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HobbyMedia · Recording studio</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brandmark" aria-hidden="true">♫</span> HobbyMedia <span class="separator">/</span> Recording studio</div>
+  <div class="local">Local session</div>
+</header>
+<main>
+  <section class="intro">
+    <div><h1 id="song">Recording studio</h1><p id="song-info">Loading the song and reference timing…</p></div>
+    <button class="secondary" id="refresh" type="button">Refresh takes</button>
+  </section>
+  <div id="error" class="message error" role="alert" hidden></div>
+  <div class="workspace">
+    <section class="panel lyric-panel" aria-label="Synchronized lyrics">
+      <div class="panel-head"><h2>Lyrics</h2><span id="phrase-indicator">—</span></div>
+      <div id="track-controls" class="track-controls"></div>
+      <div id="lyrics" class="lyrics" tabindex="0" aria-label="Synchronized lyric groups"></div>
+      <div class="transport">
+        <progress id="play-progress" value="0" max="1" aria-label="Reference playback progress"></progress>
+        <div class="transport-row"><span id="clock">0:00 / 0:00</span><div class="inline"><button type="button" id="restart" class="secondary" disabled>Restart</button><button type="button" id="listen" class="secondary" disabled>Listen</button></div></div>
+      </div>
+      <audio id="reference" preload="auto"></audio>
+    </section>
+    <section class="panel controls" aria-label="Recording">
+      <div class="panel-head"><h2>New attempt</h2><span id="record-indicator" class="indicator">Ready</span></div>
+      <label for="source">Playback track</label>
+      <select id="source" disabled><option value="reference">Professional / reference audio</option><option value="accompaniment">Instrumental accompaniment</option></select>
+      <label for="volume">Reference playback volume <span id="volume-value">70%</span></label>
+      <input id="volume" type="range" min="0" max="100" value="70">
+      <p class="hint">Use headphones to reduce playback leaking into the microphone. This volume control changes only what you hear.</p>
+      <div class="meter"><div class="meter-head"><label for="mic-meter">Microphone level</label><span id="mic-level">—</span></div><meter id="mic-meter" min="0" max="1" low=".03" high=".8" optimum=".4" value="0"></meter></div>
+      <div class="record-section"><div id="record-clock" class="record-clock">00:00</div><button id="record" class="record" type="button" disabled><span class="record-dot" aria-hidden="true"></span><span id="record-label">Start recording</span></button><p id="record-status" class="hint" aria-live="polite">Three-second countdown before playback.</p></div>
+      <details><summary>Capture and timing settings</summary>
+        <label class="check"><input type="checkbox" id="processing"> Allow browser voice processing</label>
+        <p class="hint">Off by default to preserve natural vocal dynamics. Actual settings depend on the microphone and browser.</p>
+        <label for="latency">Extra timing correction (ms)</label>
+        <input id="latency" type="number" min="-1000" max="1000" step="10" value="0">
+        <p class="hint">Optional manual device-latency correction for feedback only; it does not change your audio.</p>
+      </details>
+      <a id="recover" hidden download="unsaved-recording.webm">Download unsaved recording</a>
+    </section>
+  </div>
+  <div class="review-grid">
+    <section class="panel takes-panel">
+      <div class="panel-head"><h2>Recording attempts</h2><span id="take-count">0</span></div>
+      <p class="hint">Each attempt is stored separately. Choose the one you prefer.</p>
+      <div id="takes" class="takes"><p class="empty">No recordings yet.</p></div>
+    </section>
+    <section class="panel feedback-panel">
+      <div class="panel-head"><h2>Attempt feedback</h2><span id="feedback-state">—</span></div>
+      <div id="feedback-empty" class="empty">Record a take to see timing and audio-level observations.</div>
+      <div id="feedback" hidden>
+        <div class="review-player"><audio id="take-audio" controls preload="metadata"></audio><div class="inline"><a class="button secondary" id="download-raw" download>Original</a><a class="button secondary" id="download-wav" download>WAV</a><button type="button" class="primary" id="choose">Choose this take</button></div></div>
+        <div id="metrics" class="metrics"></div>
+        <ul id="notes" class="notes"></ul>
+        <div id="phrase-feedback" hidden><h3>Phrase timing candidates</h3><p class="hint" id="phase-method"></p><div class="table-scroll"><table><thead><tr><th>Lyric group</th><th>Reference</th><th>Recorded</th><th>Offset</th><th>Duration Δ</th><th>Evidence</th></tr></thead><tbody id="phrase-table"></tbody></table></div></div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>All recording and analysis stays on this computer. No pitch correction or tempo changes are applied.</footer>
+</body>
+</html>
