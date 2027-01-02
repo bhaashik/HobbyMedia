@@ -4,18 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hobby-media"
-version = "0.3.0"
+version = "0.4.0"
 description = "Reusable multilingual lyric-video projects with synchronized captions and visual storyboards"
 requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
 ctc = ["numpy>=1.24", "onnxruntime>=1.17"]
+audio = ["numpy>=1.24", "scipy>=1.10", "onnxruntime>=1.17"]
 
 [project.scripts]
 hobby-media = "hobby_media.cli:main"
 hobby-media-ctc = "hobby_media.ctc:main"
 hobby-media-hybrid = "hobby_media.hybrid:main"
+hobby-media-audio = "hobby_media.audio_cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

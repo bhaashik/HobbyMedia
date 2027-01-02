@@ -4,7 +4,7 @@ videos from recordings and user-supplied lyrics. The recording is the master
 clock; captions and future visual/audio layers use timestamps in its original
 seconds.
 
-## Quick start (v0.3)
+## Quick start (v0.4)
 
 Install Python 3.10+, FFmpeg with libass, FFprobe and appropriate Noto fonts,
 then install the package from the repository:
@@ -52,9 +52,18 @@ See [project configuration and timeline](docs/projects.md) for details.
 The original CLI and Punjabi CTC/hybrid workflows below remain available.
 Forced alignment is presently implemented for Punjabi/Gurmukhi only; other
 languages can use pause detection or independently supplied timings. Captions
-are not automatic translations or transliterations. Synchronized visual backgrounds are now supported; music accompaniment remains future work.
+are not automatic translations or transliterations. Synchronized visual backgrounds and an optional, non-destructive audio workflow are supported.
 
 
+
+## Stage 3: non-destructive accompaniment and recording diagnostics
+
+Install the optional audio dependencies with `python -m pip install -e ".[audio]"`.
+The `hobby-media-audio` commands separate a supplied recording locally, compare
+reference lyric onsets, shorten verified quiet gaps and balance the original
+stereo accompaniment with the hobby vocals. Pitch and tempo are not changed.
+A diagnostic mismatch remains a mismatch; a preview mix does not imply
+accurate synchronization. See [audio workflow](docs/audio.md).
 
 ## Stage 2: synchronized visual backgrounds
 
